@@ -143,8 +143,17 @@ outputs:
         - glib      # [win]
     test:
       requires:
+        - {{ compiler("c") }}
         - pkg-config
         - pygobject
+      files:
+        - run_test.py
+        - test-consumer.c
+        - test-consumer.sh      # [unix]
+        - test-consumer.bat     # [win]
+      source_files:
+        - test/api/fonts/Inconsolata-Regular.abc.ttf
+        - test/COPYING
       commands:
         # Headers
         - test -f $PREFIX/include/harfbuzz/hb-ft.h              # [unix]
@@ -159,6 +168,13 @@ outputs:
 
         # test that pkg-config metadata is satisfied
         - pkg-config --print-errors --exact-version "{{ version }}" harfbuzz
+
+        # basic compilation
+        - bash test-consumer.sh     # [unix]
+        - call test-consumer.bat    # [win]
+
+        # python integration
+        - python run_test.py
 
   # compatibility wrapper
   - name: harfbuzz
